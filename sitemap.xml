@@ -1,19 +1,31 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://mar-baute.github.io/portfolio/index.html</loc>
-    <lastmod>2026-08-17T22:03:54.803Z</lastmod>
+    <loc>https://mar-baute.github.io/portfolio/index 2.html</loc>
+    <lastmod>2026-08-17T21:49:04.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mar-baute.github.io/portfolio/projects.html</loc>
+    <lastmod>2026-08-17T22:03:54.804Z</lastmod>
   </url>
   <url>
     <loc>https://mar-baute.github.io/portfolio/linkedin_post_draft.html</loc>
     <lastmod>2026-08-17T04:40:35.450Z</lastmod>
   </url>
   <url>
+    <loc>https://mar-baute.github.io/portfolio/README 2.html</loc>
+    <lastmod>2026-08-17T21:39:10.000Z</lastmod>
+  </url>
+  <url>
     <loc>https://mar-baute.github.io/portfolio/projects/remote-work/index.html</loc>
     <lastmod>2026-08-17T22:03:54.807Z</lastmod>
   </url>
   <url>
-    <loc>https://mar-baute.github.io/portfolio/projects.html</loc>
-    <lastmod>2026-08-17T22:03:54.804Z</lastmod>
+    <loc>https://mar-baute.github.io/portfolio/projects 2.html</loc>
+    <lastmod>2026-08-17T22:09:24.152Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mar-baute.github.io/portfolio/index.html</loc>
+    <lastmod>2026-08-17T22:03:54.803Z</lastmod>
   </url>
 </urlset>
