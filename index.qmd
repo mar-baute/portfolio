@@ -1,6 +1,6 @@
 ---
 title: "Marcelo Baute"
-subtitle: "Economics · Applied data analysis"
+subtitle: "Economics · Data Science"
 toc: false
 ---
 
