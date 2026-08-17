@@ -1,0 +1,15 @@
+occ2010,occ_label,rate_hs,rate_ba,n_hs,n_ba,wfh_hs,wfh_ba,n_total,gap,short_label
+3255,Registered Nurses,0.0765,0.0933,862,2444,58,234,3306,0.0168,Registered nurses
+1020,"Software Developers, Applications and Systems Software",0.6654,0.7384,217,1772,144,1323,1989,0.073,Software developers
+800,Accountants and Auditors,0.4686,0.5593,160,1375,69,738,1535,0.0907,Accountants and auditors
+4610,Personal Care Aides,0.1459,0.2433,1076,241,167,58,1317,0.0974,Personal Care Aides
+220,Construction Managers,0.1439,0.274,758,400,119,117,1158,0.1301,Construction Managers
+10,Chief executives and legislators,0.3868,0.5331,388,1329,151,699,1717,0.1463,Chief executives
+4760,Retail Salespersons,0.0744,0.2276,1228,527,93,114,1755,0.1532,Retail salespersons
+120,Financial Managers,0.3496,0.5068,459,996,157,493,1455,0.1572,Financial managers
+5000,First-Line Supervisors of Office and Administrative Support Workers,0.2204,0.3856,745,495,151,182,1240,0.1652,Office supervisors
+5700,Secretaries and Administrative Assistants,0.1955,0.3633,1340,670,247,219,2010,0.1678,Secretaries and admin assistants
+4700,First-Line Supervisors of Retail Sales Workers,0.0914,0.2659,1978,814,180,203,2792,0.1745,Retail supervisors
+5240,Customer Service Representatives,0.2921,0.4689,1299,657,374,303,1956,0.1768,Customer service reps
+20,General and Operations Managers,0.1516,0.4062,690,703,100,272,1393,0.2546,General and Operations Managers
+430,"Miscellaneous managers, including funeral service managers and postmasters and mail superintendents",0.2527,0.5715,2568,4002,634,2244,6570,0.3188,"Managers, miscellaneous"

@@ -1,0 +1,19 @@
+model,term,estimate,std_error,conf_low,conf_high
+(1) State controls only,Some college,0.0841,0.00287,0.07848,0.08972
+(1) State controls only,Bachelor's,0.26373,0.00336,0.25713,0.27032
+(1) State controls only,Advanced degree,0.30488,0.00419,0.29667,0.3131
+(1) State controls only,Age (years),0.00035,0.00011,0.00013,0.00057
+(1) State controls only,Female,0.03351,0.00265,0.02833,0.0387
+(1) State controls only,Black,-0.05288,0.00419,-0.06108,-0.04468
+(1) State controls only,Hispanic,-0.07011,0.00339,-0.07676,-0.06346
+(1) State controls only,Usual weekly hours,0.00224,0.00013,0.00198,0.0025
+(1) State controls only,In metro area,0.07068,0.00328,0.06424,0.07712
+(2) + Occupation and industry FE,Some college,0.03064,0.00263,0.02549,0.03579
+(2) + Occupation and industry FE,Bachelor's,0.11137,0.00348,0.10454,0.1182
+(2) + Occupation and industry FE,Advanced degree,0.16569,0.00492,0.15605,0.17533
+(2) + Occupation and industry FE,Age (years),0.00028,0.0001,9e-05,0.00048
+(2) + Occupation and industry FE,Female,0.04616,0.0029,0.04048,0.05185
+(2) + Occupation and industry FE,Black,-0.02466,0.00378,-0.03207,-0.01726
+(2) + Occupation and industry FE,Hispanic,-0.02709,0.00313,-0.03322,-0.02096
+(2) + Occupation and industry FE,Usual weekly hours,0.00132,0.00013,0.00107,0.00156
+(2) + Occupation and industry FE,In metro area,0.03205,0.00298,0.02621,0.03788

@@ -1,0 +1,398 @@
+---
+title: "Education and Access to Remote Work Within Occupations"
+description: "Decomposing the post-pandemic education gap in remote work into occupational sorting and a within-job component, using 138,170 workers from the Current Population Survey."
+date: "2026-08-01"
+categories: [Labor economics, Stata, R, CPS]
+---
+
+## The question
+
+Working from home is a valued job amenity. In a field experiment, Mas and
+Pallais (2017) found the average worker would give up about 8 percent of wages
+for the option. So unequal access to it is a form of compensation inequality
+that never appears in wage data.
+
+And access is starkly unequal by education. Among employed U.S. workers aged
+25–64, 7.3 percent of those with a high school education or less worked from
+home in a given week, against 42.0 percent of those with an advanced degree.
+
+That 35-point gap has two very different explanations. It could be about
+**jobs**: educated workers hold occupations whose tasks can be done on a laptop,
+so education matters only as a route into remote-capable work. Or it could be
+about **people**: even within the same occupation, employers may extend remote
+arrangements to more educated workers.
+
+This project asks which it is.
+
+```{r}
+#| label: setup
+#| include: false
+library(ggplot2)
+library(dplyr)
+library(readr)
+library(scales)
+library(ggiraph)
+
+navy <- "#1E2761"; mid   <- "#3D5A94"; pale <- "#9AB3D5"
+accent <- "#B85042"; teal <- "#2E7D74"
+
+theme_port <- function(base_size = 12) {
+  theme_minimal(base_size = base_size) +
+    theme(
+      panel.grid.minor   = element_blank(),
+      panel.grid.major.x = element_blank(),
+      panel.grid.major.y = element_line(colour = "grey90", linewidth = 0.3),
+      axis.title         = element_text(colour = "grey30"),
+      axis.text          = element_text(colour = "grey20"),
+      plot.title         = element_text(face = "bold", colour = navy, size = rel(1.15)),
+      plot.subtitle      = element_text(colour = "grey40", size = rel(0.92)),
+      plot.caption       = element_text(colour = "grey50", size = rel(0.78), hjust = 0),
+      legend.position    = "top",
+      legend.title       = element_blank(),
+      plot.margin        = margin(10, 14, 10, 10)
+    )
+}
+theme_set(theme_port())
+
+coefs <- read_csv("data/model_coefficients.csv", show_col_types = FALSE)
+occ   <- read_csv("data/occupation_rates.csv",   show_col_types = FALSE)
+yr    <- read_csv("data/yearly_coefficients.csv", show_col_types = FALSE)
+means <- read_csv("data/education_means.csv",    show_col_types = FALSE)
+
+edu_levels <- c("Some college", "Bachelor's", "Advanced degree")
+```
+
+## The data
+
+The Current Population Survey, March samples 2023–2026, obtained through
+IPUMS-CPS. The CPS added its telework question in October 2022, so 2023 is the
+first March sample that contains it.
+
+The analysis sample is built in four documented steps: keep survey years
+2023–2026; keep respondents employed and at work (the only group asked the
+telework question); keep valid yes/no telework responses; keep workers aged
+25–64, so education is a completed credential. That leaves **138,170 workers**.
+All statistics use the CPS final person weight.
+
+### What the measure actually captures
+
+This matters for reading everything below. The CPS asks a single yes/no
+question:
+
+> At any time LAST WEEK, did you telework or work at home for pay?
+
+So the variable records **any** remote work during the survey reference week.
+One afternoon at the kitchen table counts the same as five days never leaving
+the house. It captures *access* to remote work rather than how much of it people do,
+and the rates on this page should be read that way.
+
+The survey does ask a follow-up about hours teleworked, which puts the intensity
+in perspective. Among workers who teleworked at all, the average was 27.7 hours
+in the week. About **41 percent teleworked all of their hours** that week, while
+**39 percent teleworked half of their hours or less**. The hybrid middle is
+large.
+
+There is a twist worth noting, because it cuts against the obvious assumption.
+Among people who telework, the *less* educated are more likely to do it full
+time: 51 percent of teleworkers with a high school education or less worked all
+their hours from home, against 35 percent of those with an advanced degree. The
+educated telework more often, but more often in hybrid arrangements. Full-time
+remote work among less-educated workers tends to be jobs that are entirely
+remote by design, such as call-center and support roles.
+
+
+```{r}
+#| label: fig-gradient
+#| fig-cap: "The raw education gradient in remote work. Weighted shares, CPS March 2023–2026. The outcome is whether a worker teleworked at all during the reference week."
+#| fig-height: 3.6
+
+means |>
+  mutate(education = reorder(education, order)) |>
+  ggplot(aes(x = education, y = wfh_rate)) +
+  geom_col(aes(fill = education), width = 0.62, show.legend = FALSE) +
+  geom_text(aes(label = percent(wfh_rate, accuracy = 0.1)),
+            vjust = -0.6, size = 3.6, colour = navy, fontface = "bold") +
+  scale_fill_manual(values = c("#B7C6E0", pale, mid, navy)) +
+  scale_y_continuous(labels = percent_format(accuracy = 1),
+                     limits = c(0, 0.48), expand = expansion(mult = c(0, 0.02))) +
+  labs(x = NULL, y = "Share teleworking at all",
+       title = "Remote work rises steeply with education",
+       caption = paste("Rates measure ANY telework during the survey reference week, not necessarily full-time remote work.",
+                       "\nSource: IPUMS-CPS, March 2023-2026. Weighted by wtfinl."))
+```
+
+But a raw comparison of means confounds education with everything correlated
+with it. Advanced-degree holders are more likely to be female (54.0 vs 39.0
+percent), far less likely to be Hispanic (9.3 vs 32.9), and more likely to live
+in a metropolitan area (93.1 vs 84.1). Hence a regression.
+
+## The model
+
+Because the outcome is binary, I estimate a linear probability model by weighted
+OLS with heteroskedasticity-robust standard errors:
+
+$$
+\text{WFH}_i = \beta_0 + \beta_1 \text{SomeColl}_i + \beta_2 \text{Bach}_i
++ \beta_3 \text{Adv}_i + X_i'\gamma + \varepsilon_i
+$$
+
+I estimate it twice. The first specification includes demographic controls and
+state fixed effects, so the education coefficients measure the **total** gap.
+The second adds occupation (456 categories) and industry (296) fixed effects,
+so the coefficients compare workers with different education **in the same kind
+of job**. The movement between the two is the decomposition.
+
+## What the data show
+
+```{r}
+#| label: fig-coefs
+#| fig-cap: "Education coefficients from both specifications, with 95% confidence intervals. Omitted category: high school or less. The grey bar is the portion explained by occupational sorting. The outcome is any telework in the reference week."
+#| fig-height: 4.4
+
+lab_total  <- "Total gap  (state controls only)"
+lab_within <- "Within-job gap  (+ occupation & industry FE)"
+
+dumb <- left_join(
+  coefs |> filter(grepl("^\\(1\\)", model), term %in% edu_levels) |>
+    select(term, est1 = estimate, lo1 = conf_low, hi1 = conf_high),
+  coefs |> filter(grepl("^\\(2\\)", model), term %in% edu_levels) |>
+    select(term, est2 = estimate, lo2 = conf_low, hi2 = conf_high),
+  by = "term"
+) |>
+  mutate(term    = factor(term, levels = rev(edu_levels)),
+         sorted  = 1 - est2 / est1,
+         midpoint = (est1 + est2) / 2)
+
+ggplot(dumb, aes(y = term)) +
+  # the shrinkage: sorting channel
+  geom_segment(aes(x = est2, xend = est1, yend = term),
+               colour = "grey78", linewidth = 3, lineend = "round") +
+  geom_text(aes(x = midpoint, label = paste0(percent(sorted, accuracy = 1), " sorting")),
+            vjust = 2.6, size = 2.9, colour = "grey45") +
+  # confidence intervals, then points on top
+  geom_linerange(aes(xmin = lo1, xmax = hi1), colour = navy,   linewidth = 1) +
+  geom_linerange(aes(xmin = lo2, xmax = hi2), colour = accent, linewidth = 1) +
+  geom_point(aes(x = est1, colour = lab_total),  size = 4.4) +
+  geom_point(aes(x = est2, colour = lab_within), size = 4.4) +
+  geom_text(aes(x = est1, label = percent(est1, accuracy = 0.1)),
+            vjust = -1.6, size = 3.3, colour = navy,   fontface = "bold") +
+  geom_text(aes(x = est2, label = percent(est2, accuracy = 0.1)),
+            vjust = -1.6, size = 3.3, colour = accent, fontface = "bold") +
+  scale_colour_manual(values = setNames(c(navy, accent), c(lab_total, lab_within))) +
+  scale_x_continuous(labels = percent_format(accuracy = 1),
+                     limits = c(0, 0.36),
+                     breaks = seq(0, 0.35, 0.05)) +
+  scale_y_discrete(expand = expansion(add = c(0.55, 0.75))) +
+  guides(colour = guide_legend(nrow = 1, override.aes = list(size = 3.5))) +
+  labs(x = "Percentage-point change in probability of working from home",
+       y = NULL,
+       title = "Adding job controls cuts the education gap roughly in half",
+       subtitle = "But it does not close it",
+       caption = paste("Outcome: teleworked at ALL during the reference week, not necessarily full-time remote work.",
+                       "\nRobust standard errors; all coefficients significant at the 1% level. Both models include age,",
+                       "\nsex, race, ethnicity, hours, metro status and state fixed effects.")) +
+  theme(panel.grid.major.x = element_line(colour = "grey92", linewidth = 0.3),
+        panel.grid.major.y = element_blank(),
+        axis.text.y = element_text(size = rel(1.05), colour = "grey15"))
+```
+
+A bachelor's degree is associated with a **26.4 percentage point** higher
+probability of working from home. Holding occupation and industry constant, an
+**11.1 point** gap remains; for advanced degrees, 16.6 of the original 30.5
+points survive. Occupational sorting therefore explains about 58 percent of the
+bachelor's gap and 46 percent of the advanced-degree gap.
+
+::: {.keynum}
+<div><div class="n">26.4 pts</div><div class="l">total bachelor's gap</div></div>
+<div><div class="n">11.1 pts</div><div class="l">survives within the same job</div></div>
+<div><div class="n">~58%</div><div class="l">explained by occupational sorting</div></div>
+:::
+
+### Sorting is real, and visible
+
+::: {.callout-tip appearance="minimal"}
+Hover over any point to see the occupation.
+:::
+
+```{r}
+#| label: fig-occ
+#| fig-cap: "Each point is an occupation (225 occupations with at least 100 sampled workers, covering 93% of the sample). Point size is employment."
+
+occ_plot <- occ |>
+  mutate(tip = paste0(
+    "<b>", occ_label, "</b><br/>",
+    "Works from home: ",     percent(wfh_rate,      accuracy = 0.1), "<br/>",
+    "Bachelor's or more: ",  percent(ba_plus_share, accuracy = 0.1), "<br/>",
+    "Sampled workers: ",     comma(n_workers))) |>
+  ggplot(aes(x = ba_plus_share, y = wfh_rate)) +
+  geom_smooth(method = "lm", formula = y ~ x, se = FALSE,
+              colour = accent, linewidth = 0.7, linetype = "dashed") +
+  geom_point_interactive(
+    aes(size = n_workers, tooltip = tip, data_id = occ2010),
+    alpha = 0.45, colour = navy) +
+  scale_size_area(max_size = 9, guide = "none") +
+  scale_x_continuous(labels = percent_format(accuracy = 1)) +
+  scale_y_continuous(labels = percent_format(accuracy = 1)) +
+  labs(x = "Share of workers with a bachelor's degree or more",
+       y = "Share teleworking at all",
+       title = "Occupations that employ graduates are occupations you can do from home",
+       subtitle = "This upward slope is the sorting channel the fixed effects absorb",
+       caption = paste("Rates measure ANY telework during the survey reference week, not necessarily full-time remote work.",
+                       "\nSource: IPUMS-CPS, March 2023-2026. Weighted rates. Hover for occupation names."))
+
+girafe(
+  ggobj = occ_plot,
+  width_svg = 8, height_svg = 5.2,
+  options = list(
+    opts_hover(css = "fill:#B85042; stroke:#B85042; stroke-width:1px;"),
+    opts_hover_inv(css = "opacity:0.18;"),
+    opts_tooltip(
+      css = paste("background:#ffffff; border:1px solid #d8deea; border-radius:5px;",
+                  "padding:8px 11px; color:#1a1a1a; font-size:12.5px;",
+                  "box-shadow:0 2px 8px rgba(0,0,0,0.13);"),
+      opacity = 1, use_fill = FALSE),
+    opts_toolbar(saveaspng = TRUE, position = "topright"),
+    opts_sizing(rescale = TRUE)
+  )
+)
+```
+
+### The gap inside individual jobs
+
+The regression says the gap survives when occupation is held constant. Here is
+what that looks like in practice. For each of the largest occupations, the chart
+compares the remote-work rate of workers with a bachelor's degree or more
+against workers with a high school education or less **doing that same job**.
+
+Occupations qualify only if they have at least 120 workers *and* at least 25
+people actually reporting remote work in each education group. That second
+condition matters: in jobs where almost nobody works from home, a rate estimated
+from a handful of cases is noise rather than evidence. Of the 47 occupations
+that clear it, **98 percent show a positive gap**, with a median of 15.3
+percentage points.
+
+```{r}
+#| label: fig-within
+#| fig-cap: "Telework rates by education within the same occupation, for the 14 largest qualifying occupations. Weighted rates; each occupation has at least 120 workers and 25 telework cases in both education groups. The outcome is any telework in the reference week."
+#| fig-height: 6
+
+wg <- read_csv("data/within_occupation_gaps.csv", show_col_types = FALSE) |>
+  mutate(short_label = factor(short_label, levels = short_label[order(gap)]))
+
+ggplot(wg, aes(y = short_label)) +
+  geom_segment(aes(x = rate_hs, xend = rate_ba, yend = short_label),
+               colour = "grey80", linewidth = 2.4, lineend = "round") +
+  geom_point(aes(x = rate_hs, colour = "High school or less"), size = 3.6) +
+  geom_point(aes(x = rate_ba, colour = "Bachelor's degree or more"), size = 3.6) +
+  geom_text(aes(x = pmax(rate_hs, rate_ba) + 0.022,
+                label = paste0("+", percent(gap, accuracy = 0.1))),
+            hjust = 0, size = 3.05, colour = accent, fontface = "bold") +
+  scale_colour_manual(values = setNames(c(pale, navy),
+                        c("High school or less", "Bachelor's degree or more")),
+                      breaks = c("High school or less", "Bachelor's degree or more")) +
+  scale_x_continuous(labels = percent_format(accuracy = 1),
+                     limits = c(0, 0.88), breaks = seq(0, 0.8, 0.2)) +
+  guides(colour = guide_legend(override.aes = list(size = 3.8))) +
+  labs(x = "Share teleworking at all", y = NULL,
+       title = "The education gap appears inside individual occupations",
+       subtitle = "Same job, different credential",
+       caption = paste("Rates measure ANY telework during the survey reference week, not necessarily full-time remote work.",
+                       "\nSource: IPUMS-CPS, March 2023-2026. Weighted rates. Labels show the within-occupation gap in percentage points.")) +
+  theme(panel.grid.major.x = element_line(colour = "grey92", linewidth = 0.3),
+        panel.grid.major.y = element_blank(),
+        axis.text.y = element_text(size = rel(1.02), colour = "grey15"))
+```
+
+The two ends of the chart are instructive. Among **software developers**, where
+two thirds of everyone already works from home, degree-holders are still 7
+points ahead: the gap persists even where remote work is the norm. Among
+**registered nurses** it nearly vanishes, at 1.7 points, which is what we should
+expect in an occupation whose work is genuinely tied to a physical place no
+matter what credential the worker holds. The gap is largest in managerial and
+administrative work, where there is real discretion over who works where.
+
+A caveat worth stating: these are raw within-occupation comparisons, not
+regression estimates. They do not adjust for age, sex, hours or location, and
+occupation codes are broad enough that two workers sharing one may still do
+different work. The regression in the previous figure is the disciplined
+version of this picture.
+
+### It is not fading
+
+A natural objection is that the within-job gap is a pandemic leftover quietly
+unwinding as offices reopen. Re-estimating the second specification separately
+by year says otherwise.
+
+```{r}
+#| label: fig-years
+#| fig-cap: "Education coefficients from the within-job specification, estimated separately for each survey year. Shaded bands are 95% confidence intervals."
+#| fig-height: 4.2
+
+yr |>
+  mutate(term = factor(term, levels = rev(edu_levels))) |>
+  ggplot(aes(x = year, y = estimate, colour = term, fill = term)) +
+  geom_ribbon(aes(ymin = conf_low, ymax = conf_high), alpha = 0.15, colour = NA) +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 2.4) +
+  scale_colour_manual(values = c(navy, accent, teal)) +
+  scale_fill_manual(values = c(navy, accent, teal), guide = "none") +
+  scale_y_continuous(labels = percent_format(accuracy = 1), limits = c(0, 0.23)) +
+  scale_x_continuous(breaks = 2023:2026) +
+  labs(x = NULL, y = "Within-job education gap",
+       title = "The within-job gap is stable across four years",
+       caption = paste("Outcome: teleworked at ALL during the reference week, not necessarily full-time remote work.",
+                       "\nEach year estimated separately with the full set of demographic, state, occupation and industry controls."))
+```
+
+## What it means
+
+**Measured inequality is understated.** Because remote work is worth several
+percent of wages, an 11-to-17 point access gap between education groups doing
+the same kind of job is compensation that never shows up in wage statistics.
+
+**Remote access is allocated partly on who the worker is.** The gap survives
+occupation and industry controls, so the credential appears to function as a
+gate to a valued working condition, not merely as a route into remote-capable
+jobs.
+
+## What this analysis cannot do
+
+Education is not randomly assigned, so these are associations, not causal
+effects. The CPS records no measure of employer discretion, bargaining, or task
+content, so I can show the within-job gap exists but cannot weigh the candidate
+mechanisms against each other. Occupation codes are also coarse: two workers
+sharing a code may still perform different work, and some of the "within-job"
+gap is likely finer sorting the codes cannot see.
+
+Settling that would take linked employer–employee data, task-level measures, or
+panel data following the same worker through a credential.
+
+## Reproducibility
+
+The full analysis runs from the raw IPUMS extract to every number above through
+a single Stata do-file (`full_pipeline.do`): cleaning with observation counts at
+each step, descriptive statistics, both regression specifications with joint
+F-tests, and the year-by-year estimates.
+
+The figures on this page are built in R from small aggregated CSVs committed to
+the repository. The raw CPS extract is not redistributed, per IPUMS terms.
+
+- [Full paper (PDF)](paper.pdf)
+- [Stata do-file](full_pipeline.do)
+- [Figure data](https://github.com/mar-baute/portfolio/tree/main/projects/remote-work/data)
+
+## References
+
+::: {#refs}
+Adams-Prassl, A., T. Boneva, M. Golin, and C. Rauh. 2020. "Inequality in the Impact of the Coronavirus Shock: Evidence from Real Time Surveys." *Journal of Public Economics* 189: 104245.
+
+Barrero, J. M., N. Bloom, and S. J. Davis. 2023. "The Evolution of Work from Home." *Journal of Economic Perspectives* 37 (4): 23–50.
+
+Bick, A., A. Blandin, and K. Mertens. 2023. "Work from Home before and after the COVID-19 Outbreak." *American Economic Journal: Macroeconomics* 15 (4): 1–39.
+
+Dingel, J. I., and B. Neiman. 2020. "How Many Jobs Can Be Done at Home?" *Journal of Public Economics* 189: 104235.
+
+Mas, A., and A. Pallais. 2017. "Valuing Alternative Work Arrangements." *American Economic Review* 107 (12): 3722–59.
+
+Mongey, S., L. Pilossoph, and A. Weinberg. 2021. "Which Workers Bear the Burden of Social Distancing?" *Journal of Economic Inequality* 19 (3): 509–26.
+:::
