@@ -1,0 +1,40 @@
+project:
+  type: website
+  output-dir: _site
+
+# Cached chunk output, so the site can be published without R in CI.
+execute:
+  freeze: auto
+
+website:
+  title: "Marcelo Baute"
+  description: "Economics and applied data analysis"
+  site-url: "https://mar-baute.github.io/portfolio"
+  navbar:
+    left:
+      - href: index.qmd
+        text: Home
+      - href: projects.qmd
+        text: Projects
+    right:
+      - icon: github
+        href: https://github.com/mar-baute
+        aria-label: GitHub
+      - icon: envelope
+        href: mailto:marcelobaute@gmail.com
+        aria-label: Email
+  page-footer:
+    left: "© 2026 Marcelo Baute"
+    right: "Built with [Quarto](https://quarto.org)"
+
+format:
+  html:
+    theme: [cosmo, styles.scss]
+    toc: true
+    toc-depth: 2
+    code-fold: true
+    code-summary: "Show code"
+    code-tools: true
+    fig-align: center
+    fig-width: 8
+    fig-height: 5

@@ -1,0 +1,13 @@
+---
+title: "Projects"
+subtitle: "Applied econometrics and data science."
+listing:
+  contents: projects
+  type: default
+  sort: "date desc"
+  fields: [date, title, description]
+  date-format: "MMMM YYYY"
+  categories: true
+  feed: false
+toc: false
+---
