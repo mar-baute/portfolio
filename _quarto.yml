@@ -30,6 +30,10 @@ website:
 format:
   html:
     theme: [cosmo, styles.scss]
+    include-in-header:
+      - text: |
+          <script data-goatcounter="https://marcelo.goatcounter.com/count"
+                  async src="//gc.zgo.at/count.js"></script>
     toc: true
     toc-depth: 2
     code-fold: true
