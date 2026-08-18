@@ -32,7 +32,7 @@ format:
     theme: [cosmo, styles.scss]
     include-in-header:
       - text: |
-          <script data-goatcounter="https://marcelo.goatcounter.com/count"
+          <script data-goatcounter="https://mbaez.goatcounter.com/count"
                   async src="//gc.zgo.at/count.js"></script>
     toc: true
     toc-depth: 2
