@@ -5,7 +5,7 @@ toc: false
 ---
 
 I study economics at the University of Massachusetts Dartmouth, with a focus on transportation,
-labor markets and applied econometrics. I work primarily in Stata and R, and I
+health and applied econometrics. I work primarily in Stata and R, and I
 care about analysis that is reproducible end to end, from the raw data extract
 to the final table.
 
