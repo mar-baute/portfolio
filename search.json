@@ -1,38 +1,31 @@
 [
   {
-    "objectID": "index 2.html",
-    "href": "index 2.html",
+    "objectID": "index.html",
+    "href": "index.html",
     "title": "Marcelo Baute",
     "section": "",
-    "text": "I study economics at the University of Massachusetts Dartmouth, with a focus on transportation, labor markets and applied econometrics. I work primarily in Stata and R, and I care about analysis that is reproducible end to end, from the raw data extract to the final table.\nThis site collects projects where I take a question, build a dataset that can answer it, and report what the evidence actually supports."
+    "text": "I study economics at the University of Massachusetts Dartmouth, with a focus on transportation, health and applied econometrics. I work primarily in Stata and R, and I care about analysis that is reproducible end to end, from the raw data extract to the final table.\nThis site collects projects where I take a question, build a dataset that can answer it, and report what the evidence actually supports."
   },
   {
-    "objectID": "index 2.html#selected-work",
-    "href": "index 2.html#selected-work",
+    "objectID": "index.html#selected-work",
+    "href": "index.html#selected-work",
     "title": "Marcelo Baute",
     "section": "Selected work",
     "text": "Selected work\nEducation and Access to Remote Work Within Occupations Using 138,170 workers from the Current Population Survey, I decompose the education gap in remote work into occupational sorting and a within-job component. Roughly half to two-thirds is sorting, but an 11-point gap survives between coworkers in the same occupation, and it appears in every year from 2023 to 2026."
   },
   {
-    "objectID": "index 2.html#tools",
-    "href": "index 2.html#tools",
+    "objectID": "index.html#tools",
+    "href": "index.html#tools",
     "title": "Marcelo Baute",
     "section": "Tools",
     "text": "Tools\nStata · R (tidyverse, ggplot2, fixest) · Python (pandas) · Quarto · Git"
   },
   {
-    "objectID": "index 2.html#contact",
-    "href": "index 2.html#contact",
+    "objectID": "index.html#contact",
+    "href": "index.html#contact",
     "title": "Marcelo Baute",
     "section": "Contact",
     "text": "Contact\nmarcelobaute@gmail.com · GitHub"
-  },
-  {
-    "objectID": "projects.html",
-    "href": "projects.html",
-    "title": "Projects",
-    "section": "",
-    "text": "Education and Access to Remote Work Within Occupations\n\n\nDecomposing the post-pandemic education gap in remote work into occupational sorting and a within-job component, using 138,170 workers from the Current Population Survey.\n\n\n\n\n\nAugust 2026\n\n\n\n\n\nNo matching items"
   },
   {
     "objectID": "linkedin_post_draft.html",
@@ -61,55 +54,6 @@
     "title": "",
     "section": "Notes",
     "text": "Notes\n\nPost Tuesday to Thursday, morning US time.\nHashtags, three or four maximum, at the very end: #economics #econometrics #labormarket #dataanalysis\nReply to every comment in the first two hours; it matters for reach.\nIf someone asks a technical question, answer it plainly. That exchange is often more valuable to a recruiter reading later than the post itself.\nDo not add “thrilled” or “humbled.” Do not claim the finding is causal."
-  },
-  {
-    "objectID": "README 2.html",
-    "href": "README 2.html",
-    "title": "",
-    "section": "",
-    "text": "Code"
-  },
-  {
-    "objectID": "README 2.html#structure",
-    "href": "README 2.html#structure",
-    "title": "",
-    "section": "Structure",
-    "text": "Structure\n├── _quarto.yml              site configuration\n├── index.qmd                landing page\n├── projects.qmd             project listing (auto-populated)\n├── styles.scss              custom styling\n└── projects/\n    └── remote-work/\n        ├── index.qmd        project write-up + R figure code\n        └── data/            aggregated CSVs the figures read"
-  },
-  {
-    "objectID": "README 2.html#requirements",
-    "href": "README 2.html#requirements",
-    "title": "",
-    "section": "Requirements",
-    "text": "Requirements\n\nQuarto (v1.4 or later)\nR, with: ggplot2, dplyr, readr, scales, ggiraph\n\ninstall.packages(c(\"ggplot2\", \"dplyr\", \"readr\", \"scales\", \"ggiraph\"))\nggiraph powers the interactive hover tooltips on the occupation scatterplot."
-  },
-  {
-    "objectID": "README 2.html#local-preview",
-    "href": "README 2.html#local-preview",
-    "title": "",
-    "section": "Local preview",
-    "text": "Local preview\nquarto preview\nOpens in your browser and live-reloads as you edit."
-  },
-  {
-    "objectID": "README 2.html#publishing-to-github-pages",
-    "href": "README 2.html#publishing-to-github-pages",
-    "title": "",
-    "section": "Publishing to GitHub Pages",
-    "text": "Publishing to GitHub Pages\nOne-time setup. Create an empty repo named portfolio on GitHub, then:\ngit init\ngit add .\ngit commit -m \"Initial portfolio site\"\ngit branch -M main\ngit remote add origin https://github.com/mar-baute/portfolio.git\ngit push -u origin main\n\nquarto publish gh-pages\nquarto publish gh-pages renders locally and pushes the built site to a gh-pages branch. GitHub Pages serves it automatically. On subsequent updates, commit your source changes and run quarto publish gh-pages again."
-  },
-  {
-    "objectID": "README 2.html#before-first-publish",
-    "href": "README 2.html#before-first-publish",
-    "title": "",
-    "section": "Before first publish",
-    "text": "Before first publish\nAdd two files to projects/remote-work/ if they are not already there:\n\npaper.pdf: the final paper, exported to PDF\nfull_pipeline.do: the Stata script that reproduces every number"
-  },
-  {
-    "objectID": "README 2.html#data",
-    "href": "README 2.html#data",
-    "title": "",
-    "section": "Data",
-    "text": "Data\nThe raw IPUMS-CPS extract is not included: IPUMS terms prohibit redistribution. The data/ folder contains only aggregated summaries, occupation-level rates and regression coefficients, with no individual records. The full pipeline from raw extract to results is documented in the Stata do-file."
   },
   {
     "objectID": "projects/remote-work/index.html",
@@ -175,38 +119,10 @@
     "text": "References\n\nAdams-Prassl, A., T. Boneva, M. Golin, and C. Rauh. 2020. “Inequality in the Impact of the Coronavirus Shock: Evidence from Real Time Surveys.” Journal of Public Economics 189: 104245.\nBarrero, J. M., N. Bloom, and S. J. Davis. 2023. “The Evolution of Work from Home.” Journal of Economic Perspectives 37 (4): 23–50.\nBick, A., A. Blandin, and K. Mertens. 2023. “Work from Home before and after the COVID-19 Outbreak.” American Economic Journal: Macroeconomics 15 (4): 1–39.\nDingel, J. I., and B. Neiman. 2020. “How Many Jobs Can Be Done at Home?” Journal of Public Economics 189: 104235.\nMas, A., and A. Pallais. 2017. “Valuing Alternative Work Arrangements.” American Economic Review 107 (12): 3722–59.\nMongey, S., L. Pilossoph, and A. Weinberg. 2021. “Which Workers Bear the Burden of Social Distancing?” Journal of Economic Inequality 19 (3): 509–26."
   },
   {
-    "objectID": "projects 2.html",
-    "href": "projects 2.html",
+    "objectID": "projects.html",
+    "href": "projects.html",
     "title": "Projects",
     "section": "",
     "text": "Education and Access to Remote Work Within Occupations\n\n\nDecomposing the post-pandemic education gap in remote work into occupational sorting and a within-job component, using 138,170 workers from the Current Population Survey.\n\n\n\n\n\nAugust 2026\n\n\n\n\n\nNo matching items"
-  },
-  {
-    "objectID": "index.html",
-    "href": "index.html",
-    "title": "Marcelo Baute",
-    "section": "",
-    "text": "I study economics at the University of Massachusetts Dartmouth, with a focus on transportation, labor markets and applied econometrics. I work primarily in Stata and R, and I care about analysis that is reproducible end to end, from the raw data extract to the final table.\nThis site collects projects where I take a question, build a dataset that can answer it, and report what the evidence actually supports."
-  },
-  {
-    "objectID": "index.html#selected-work",
-    "href": "index.html#selected-work",
-    "title": "Marcelo Baute",
-    "section": "Selected work",
-    "text": "Selected work\nEducation and Access to Remote Work Within Occupations Using 138,170 workers from the Current Population Survey, I decompose the education gap in remote work into occupational sorting and a within-job component. Roughly half to two-thirds is sorting, but an 11-point gap survives between coworkers in the same occupation, and it appears in every year from 2023 to 2026."
-  },
-  {
-    "objectID": "index.html#tools",
-    "href": "index.html#tools",
-    "title": "Marcelo Baute",
-    "section": "Tools",
-    "text": "Tools\nStata · R (tidyverse, ggplot2, fixest) · Python (pandas) · Quarto · Git"
-  },
-  {
-    "objectID": "index.html#contact",
-    "href": "index.html#contact",
-    "title": "Marcelo Baute",
-    "section": "Contact",
-    "text": "Contact\nmarcelobaute@gmail.com · GitHub"
   }
 ]
